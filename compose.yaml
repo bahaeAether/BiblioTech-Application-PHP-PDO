@@ -9,10 +9,31 @@ services:
       - "8080:80"
     volumes:
       - ./public:/var/www/html
-    networks:
-      - db_network
+      - ./config:/var/www/config
+    env_file:
+      - .env
+    depends_on:
+      db:
+        condition: service_healthy
 
-networks:
-  db_network:
-    external: true
-    name: bibliotech-erd-et-sql_default
+  db:
+    image: postgres:17
+    container_name: mediatheque_db_new
+    restart: always
+    environment:
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./sql:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_data:
