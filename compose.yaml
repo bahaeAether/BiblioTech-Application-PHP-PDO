@@ -1,0 +1,18 @@
+
+services:
+  web:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+    container_name: mediatheque_php
+    ports:
+      - "8080:80"
+    volumes:
+      - ./public:/var/www/html
+    networks:
+      - db_network
+
+networks:
+  db_network:
+    external: true
+    name: bibliotech-erd-et-sql_default
