@@ -2,13 +2,32 @@
 
 $pdo = require_once __DIR__ . '/../config/database.php';
 
-$query = $pdo->query('SELECT * FROM ouvrage');
+$titre = '';
 
-$ouvrages = $query->fetchAll(PDO::FETCH_ASSOC);
+if (isset($_GET['titre']) && is_string($_GET['titre'])) {
+    $titre = trim($_GET['titre']);
+}
+
+$sql = "SELECT * FROM ouvrage WHERE titre ILIKE :titre";
+
+$stmt = $pdo->prepare($sql);
+
+$stmt->execute([
+    'titre' => '%' . $titre . '%'
+]);
+
+$ouvrages = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 ?>
 
 <h1>Catalogue de la Médiathèque</h1>
+
+<?php if ($titre !== ''): ?>
+    <p>
+        Résultats pour :
+        <?= htmlspecialchars($titre) ?>
+    </p>
+<?php endif; ?>
 
 <table border="1" cellpadding="8">
     <thead>
@@ -29,3 +48,9 @@ $ouvrages = $query->fetchAll(PDO::FETCH_ASSOC);
         <?php endforeach; ?>
     </tbody>
 </table>
+
+<form method="GET" action="">
+    <input type="text" name="titre" placeholder="Rechercher un ouvrage...">
+
+    <button type="submit">Rechercher</button>
+</form>
