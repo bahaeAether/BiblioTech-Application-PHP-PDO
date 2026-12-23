@@ -1,10 +1,8 @@
 <?php
 
-session_start();
+require_once __DIR__ . '/../config/auth.php';
 
-$_SESSION = [];
-
-session_destroy();
+logoutUser();
 
 header('Location: login.php');
 exit;

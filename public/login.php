@@ -1,11 +1,8 @@
 <?php
 
-session_start();
+require_once __DIR__ . '/../config/auth.php';
 
-if (isset($_SESSION['id']) && isset($_SESSION['nom'])) {
-    header('Location: index.php');
-    exit;
-}
+redirectIfAuthenticated();
 
 $pdo = require_once __DIR__ . '/../config/database.php';
 

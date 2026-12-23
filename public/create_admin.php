@@ -1,5 +1,4 @@
 <?php
-
 // a file for creating an account.
 // not accessible from any other page.
 

@@ -1,15 +1,12 @@
 <?php
 
-session_start();
+require_once __DIR__ . '/../config/auth.php';
 
-if (!isset($_SESSION['id']) || !isset($_SESSION['nom'])) {
-    header('Location: login.php');
-    exit;
-}
+requireLogin();
 
 $pdo = require_once __DIR__ . '/../config/database.php';
 
-// create ouvrage block (unfinished)
+// create ouvrage form (unfinished)
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     echo '<pre>';
     print_r($_POST);
