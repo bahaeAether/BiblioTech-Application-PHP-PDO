@@ -48,3 +48,11 @@ CREATE TABLE IF NOT EXISTS ouvrage_categorie (
     Foreign Key (categorie_id) REFERENCES categorie (id) ON DELETE CASCADE,
     PRIMARY KEY (ouvrage_id, categorie_id)
 );
+
+CREATE TABLE IF NOT EXISTS utilisateur (
+    id SERIAL PRIMARY KEY,
+    nom VARCHAR(100) NOT NULL,
+    email VARCHAR(255) NOT NULL UNIQUE,
+    mot_de_passe VARCHAR(255) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
