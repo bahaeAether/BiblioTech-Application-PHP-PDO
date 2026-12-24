@@ -97,7 +97,7 @@ if (isset($_GET['titre']) && is_string($_GET['titre'])) {
     $titre = trim($_GET['titre']);
 }
 
-$sql = "SELECT * FROM ouvrage WHERE titre ILIKE :titre";
+$sql = "SELECT * FROM ouvrage WHERE titre ILIKE :titre ORDER BY id";
 
 $stmt = $pdo->prepare($sql);
 
@@ -165,6 +165,12 @@ $ouvrages = $stmt->fetchAll(PDO::FETCH_ASSOC);
     </p>
 <?php endif; ?>
 
+<form method="GET" action="">
+    <input type="text" name="titre" placeholder="Rechercher un ouvrage...">
+
+    <button type="submit">Rechercher</button>
+</form>
+
 <table border="1" cellpadding="8">
     <thead>
         <tr>
@@ -186,12 +192,6 @@ $ouvrages = $stmt->fetchAll(PDO::FETCH_ASSOC);
         <?php endforeach; ?>
     </tbody>
 </table>
-
-<form method="GET" action="">
-    <input type="text" name="titre" placeholder="Rechercher un ouvrage...">
-
-    <button type="submit">Rechercher</button>
-</form>
 
 <div>
     <a href="logout.php">Se déconnecter</a>

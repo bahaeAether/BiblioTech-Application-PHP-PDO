@@ -122,7 +122,12 @@ done
 
 # 5. Show container status
 echo
-docker compose ps
+
+# Read DB_NAME from .env (handles both newly created and reused .env files)
+DB_NAME=$(grep -E '^DB_NAME=' .env | cut -d '=' -f2- | tr -d '\r')
+
+docker compose ps | grep -F -- "$DB_NAME" || true
+
 
 echo
 echo "=================================="
