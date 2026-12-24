@@ -95,6 +95,18 @@ if (isset($_GET['success']) && $_GET['success'] === '2') {
     $success = 'L’ouvrage a été modifié avec succès.';
 }
 
+if (isset($_GET['success']) && $_GET['success'] === '3') {
+    $success = 'L’ouvrage a été supprimé avec succès.';
+}
+
+if (isset($_GET['error']) && $_GET['error'] === '1') {
+    $error = 'Ouvrage introuvable.';
+}
+
+if (isset($_GET['error']) && $_GET['error'] === '2') {
+    $error = "Une erreur est survenue lors de la suppression de l'ouvrage.";
+}
+
 $titre = '';
 
 if (isset($_GET['titre']) && is_string($_GET['titre'])) {
@@ -197,6 +209,11 @@ $ouvrages = $stmt->fetchAll(PDO::FETCH_ASSOC);
                     <a href="edit.php?id=<?= htmlspecialchars($ouvrage['id']) ?>">
                         Modifier
                     </a>
+                    <form method="POST" action="delete.php"
+                        onsubmit="return confirm('Voulez-vous vraiment supprimer cet ouvrage ?')">
+                        <input type="hidden" name="id" value="<?= htmlspecialchars($ouvrage['id']) ?>">
+                        <button type="submit">Supprimer</button>
+                    </form>
                 </td>
             </tr>
         <?php endforeach; ?>

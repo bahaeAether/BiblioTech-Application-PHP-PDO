@@ -13,17 +13,15 @@ if ($id === false || $id === null || $id <= 0) {
 }
 
 $sql = "SELECT * FROM ouvrage WHERE id = :id";
-
 $stmt = $pdo->prepare($sql);
-
 $stmt->execute([
     'id' => $id
 ]);
 
 $ouvrage = $stmt->fetch(PDO::FETCH_ASSOC);
-
 if (!$ouvrage) {
-    exit('Ouvrage introuvable.');
+    header("Location: index.php?error=1");
+    exit;
 }
 
 $error = '';
