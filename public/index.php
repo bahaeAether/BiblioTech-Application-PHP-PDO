@@ -6,12 +6,89 @@ requireLogin();
 
 $pdo = require_once __DIR__ . '/../config/database.php';
 
-// create ouvrage form (unfinished)
+$success = '';
+$error = '';
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    echo '<pre>';
-    print_r($_POST);
-    echo '</pre>';
-    exit;
+
+    $titre = trim($_POST['titre'] ?? '');
+    $auteur = trim($_POST['auteur'] ?? '');
+    $isbn = trim($_POST['isbn'] ?? '');
+    $anneePublication = $_POST['annee_publication'] ?? null;
+    $nombreExemplaires = $_POST['nombre_exemplaires'] ?? '';
+
+    if ($titre === '' || $auteur === '' || $isbn === '') {
+        $error = 'Le titre, l’auteur et l’ISBN sont obligatoires.';
+    }
+
+    if ($anneePublication !== null && $anneePublication !== '') {
+
+        $anneePublication = filter_var(
+            $anneePublication,
+            FILTER_VALIDATE_INT
+        );
+
+        if ($anneePublication === false || $anneePublication < 0) {
+            $error = 'L’année de publication est invalide.';
+        }
+    } else {
+        $anneePublication = null;
+    }
+
+    $nombreExemplaires = filter_var(
+        $nombreExemplaires,
+        FILTER_VALIDATE_INT
+    );
+
+    if ($nombreExemplaires === false || $nombreExemplaires < 0) {
+        $error = 'Le nombre d’exemplaires doit être un entier positif ou nul.';
+    }
+
+    if ($error === '') {
+
+        try {
+
+            $sql = "INSERT INTO ouvrage (
+                    titre,
+                    auteur,
+                    isbn,
+                    annee_publication,
+                    nombre_exemplaires
+                )
+                VALUES (
+                    :titre,
+                    :auteur,
+                    :isbn,
+                    :annee_publication,
+                    :nombre_exemplaires
+                )";
+
+            $stmt = $pdo->prepare($sql);
+
+            $stmt->execute([
+                'titre' => $titre,
+                'auteur' => $auteur,
+                'isbn' => $isbn,
+                'annee_publication' => $anneePublication,
+                'nombre_exemplaires' => $nombreExemplaires
+            ]);
+
+            header('Location: index.php?success=1');
+            exit;
+
+        } catch (PDOException $e) {
+
+            if ($e->getCode() === '23505') {
+                $error = 'Cet ISBN existe déjà dans le catalogue.';
+            } else {
+                $error = 'Une erreur est survenue lors de l’ajout de l’ouvrage.';
+            }
+        }
+    }
+}
+
+if (isset($_GET['success']) && $_GET['success'] === '1') {
+    $success = 'L’ouvrage a été ajouté avec succès.';
 }
 
 $titre = '';
@@ -38,9 +115,21 @@ $ouvrages = $stmt->fetchAll(PDO::FETCH_ASSOC);
     Bonjour <?= htmlspecialchars($_SESSION['nom']) ?> !
 </p>
 
+<?php if ($success !== ''): ?>
+    <p style="color: green;">
+        <?= htmlspecialchars($success) ?>
+    </p>
+<?php endif; ?>
+
+<?php if ($error !== ''): ?>
+    <p style="color: red;">
+        <?= htmlspecialchars($error) ?>
+    </p>
+<?php endif; ?>
+
 <h2>Ajouter un ouvrage</h2>
 
-<form method="POST" action="">
+<form method="POST" action="index.php">
     <div>
         <label for="titre">Titre :</label>
         <input type="text" id="titre" name="titre" required>
@@ -81,6 +170,7 @@ $ouvrages = $stmt->fetchAll(PDO::FETCH_ASSOC);
         <tr>
             <th>ID</th>
             <th>Titre</th>
+            <th>Auteur</th>
             <th>ISBN</th>
         </tr>
     </thead>
@@ -90,6 +180,7 @@ $ouvrages = $stmt->fetchAll(PDO::FETCH_ASSOC);
             <tr>
                 <td><?= htmlspecialchars($ouvrage['id']) ?></td>
                 <td><?= htmlspecialchars($ouvrage['titre']) ?></td>
+                <td><?= htmlspecialchars($ouvrage['auteur']) ?></td>
                 <td><?= htmlspecialchars($ouvrage['isbn']) ?></td>
             </tr>
         <?php endforeach; ?>
