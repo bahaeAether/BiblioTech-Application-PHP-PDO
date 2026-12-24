@@ -91,6 +91,10 @@ if (isset($_GET['success']) && $_GET['success'] === '1') {
     $success = 'L’ouvrage a été ajouté avec succès.';
 }
 
+if (isset($_GET['success']) && $_GET['success'] === '2') {
+    $success = 'L’ouvrage a été modifié avec succès.';
+}
+
 $titre = '';
 
 if (isset($_GET['titre']) && is_string($_GET['titre'])) {
@@ -178,6 +182,7 @@ $ouvrages = $stmt->fetchAll(PDO::FETCH_ASSOC);
             <th>Titre</th>
             <th>Auteur</th>
             <th>ISBN</th>
+            <th>Actions</th>
         </tr>
     </thead>
 
@@ -188,6 +193,11 @@ $ouvrages = $stmt->fetchAll(PDO::FETCH_ASSOC);
                 <td><?= htmlspecialchars($ouvrage['titre']) ?></td>
                 <td><?= htmlspecialchars($ouvrage['auteur']) ?></td>
                 <td><?= htmlspecialchars($ouvrage['isbn']) ?></td>
+                <td>
+                    <a href="edit.php?id=<?= htmlspecialchars($ouvrage['id']) ?>">
+                        Modifier
+                    </a>
+                </td>
             </tr>
         <?php endforeach; ?>
     </tbody>

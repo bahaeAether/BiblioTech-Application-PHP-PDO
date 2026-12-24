@@ -50,7 +50,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <h1>Connexion</h1>
 
     <?php if ($error !== ''): ?>
-        <p><?= htmlspecialchars($error) ?></p>
+        <p style="color: red;">
+            <?= htmlspecialchars($error) ?>
+        </p>
     <?php endif; ?>
 
     <form method="POST" action="">
@@ -66,8 +68,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         <button type="submit">Se connecter</button>
     </form>
-
-    <!-- <?php print_r($utilisateur); ?> -->
 
 </body>
 
