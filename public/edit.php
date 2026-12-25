@@ -24,6 +24,20 @@ if (!$ouvrage) {
     exit;
 }
 
+$sql = "SELECT * FROM categorie ORDER BY libelle";
+$stmt = $pdo->query($sql);
+$categories = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+$sql = "SELECT categorie_id
+        FROM ouvrage_categorie
+        WHERE ouvrage_id = :id";
+$stmt = $pdo->prepare($sql);
+$stmt->execute([
+    'id' => $id
+]);
+
+$selectedCategories = $stmt->fetchAll(PDO::FETCH_COLUMN);
+
 $error = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -31,11 +45,34 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $titre = trim($_POST['titre'] ?? '');
     $auteur = trim($_POST['auteur'] ?? '');
     $isbn = trim($_POST['isbn'] ?? '');
+    $selectedCategories = $_POST['categories'] ?? [];
     $anneePublication = $_POST['annee_publication'] ?? null;
     $nombreExemplaires = $_POST['nombre_exemplaires'] ?? '';
 
     if ($titre === '' || $auteur === '' || $isbn === '') {
         $error = 'Le titre, l’auteur et l’ISBN sont obligatoires.';
+    }
+
+    if (!is_array($selectedCategories)) {
+        $error = 'Veuillez sélectionner une catégorie.';
+    } elseif (empty($selectedCategories)) {
+        $error = 'Les catégories sélectionnées sont invalides.';
+    }
+
+    $validCategoryIds = array_map('intval', array_column($categories, 'id'));
+    if ($error === '') {
+        foreach ($selectedCategories as $categorieId) {
+
+            $categorieId = filter_var(
+                $categorieId,
+                FILTER_VALIDATE_INT
+            );
+
+            if ($categorieId === false || $categorieId <= 0 || !in_array($categorieId, $validCategoryIds, true)) {
+                $error = 'Une ou plusieurs catégories sont invalides.';
+                break;
+            }
+        }
     }
 
     if ($anneePublication !== null && $anneePublication !== '') {
@@ -63,17 +100,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($error === '') {
         try {
+            $pdo->beginTransaction();
+
             $sql = "UPDATE ouvrage
-            SET titre = :titre,
-                auteur = :auteur,
-                isbn = :isbn,
-                annee_publication = :annee_publication,
-                nombre_exemplaires = :nombre_exemplaires
-            WHERE id = :id
+                    SET titre = :titre,
+                        auteur = :auteur,
+                        isbn = :isbn,
+                        annee_publication = :annee_publication,
+                        nombre_exemplaires = :nombre_exemplaires
+                    WHERE id = :id
             ";
-
             $stmt = $pdo->prepare($sql);
-
             $stmt->execute([
                 'id' => $id,
                 'titre' => $titre,
@@ -83,15 +120,37 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'nombre_exemplaires' => $nombreExemplaires
             ]);
 
+            $sql = "DELETE FROM ouvrage_categorie
+                    WHERE ouvrage_id = :ouvrage_id
+            ";
+            $stmt = $pdo->prepare($sql);
+            $stmt->execute(['ouvrage_id' => $id]);
+
+            $sql = "INSERT INTO ouvrage_categorie (ouvrage_id, categorie_id)
+                    VALUES (:ouvrage_id, :categorie_id)
+            ";
+            $stmt = $pdo->prepare($sql);
+            foreach ($selectedCategories as $categorieId) {
+                $stmt->execute([
+                    'ouvrage_id' => $id,
+                    'categorie_id' => $categorieId
+                ]);
+            }
+
+            $pdo->commit();
+
             header('Location: index.php?success=2');
             exit;
 
         } catch (PDOException $e) {
 
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+
             if ($e->getCode() === '23505') {
                 $error = 'Cet ISBN existe déjà dans le catalogue.';
-            }
-            else {
+            } else {
                 $error = "un erreur est servenu lors de la modification d'ouvrage";
             }
         }
@@ -135,6 +194,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <label for="nombre_exemplaires">Nombre d'exemplaires :</label>
         <input type="number" id="nombre_exemplaires" name="nombre_exemplaires"
             value="<?= htmlspecialchars((string) $ouvrage['nombre_exemplaires']) ?>" min="0" required>
+    </div>
+
+    <div>
+        <label for="categories">Catégories :</label>
+        <select name="categories[]" id="categories" multiple required>
+            <?php foreach ($categories as $categorie): ?>
+                <option value="<?= htmlspecialchars($categorie['id']) ?>"
+                <?php if (in_array($categorie['id'], $selectedCategories)): ?>
+                    selected
+                <?php endif ?>
+                >
+                    <?= htmlspecialchars($categorie['libelle']) ?>
+                </option>
+            <?php endforeach; ?>
+        </select>
     </div>
 
     <button type="submit">Enregistrer les modifications</button>
