@@ -6,6 +6,10 @@ requireLogin();
 
 $pdo = require_once __DIR__ . '/../config/database.php';
 
+$sql = "SELECT * FROM categorie ORDER BY libelle";
+$stmt = $pdo->query($sql);
+$categories = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
 $success = '';
 $error = '';
 
@@ -14,11 +18,39 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $titre = trim($_POST['titre'] ?? '');
     $auteur = trim($_POST['auteur'] ?? '');
     $isbn = trim($_POST['isbn'] ?? '');
+    $selectedCategories = $_POST['categories'] ?? [];
     $anneePublication = $_POST['annee_publication'] ?? null;
     $nombreExemplaires = $_POST['nombre_exemplaires'] ?? '';
 
+    // echo '<pre>';
+    // print_r($selectedCategories);
+    // echo '</pre>';
+    // exit;
+
     if ($titre === '' || $auteur === '' || $isbn === '') {
         $error = 'Le titre, l’auteur et l’ISBN sont obligatoires.';
+    }
+
+    if (!is_array($selectedCategories)) {
+        $error = 'Veuillez sélectionner une catégorie.';
+    } elseif (empty($selectedCategories)) {
+        $error = 'Les catégories sélectionnées sont invalides.';
+    }
+
+    $validCategoryIds = array_map('intval', array_column($categories, 'id'));
+    if ($error === '') {
+        foreach ($selectedCategories as $categorieId) {
+
+            $categorieId = filter_var(
+                $categorieId,
+                FILTER_VALIDATE_INT
+            );
+
+            if ($categorieId === false || $categorieId <= 0 || !in_array($categorieId, $validCategoryIds, true)) {
+                $error = 'Une ou plusieurs catégories sont invalides.';
+                break;
+            }
+        }
     }
 
     if ($anneePublication !== null && $anneePublication !== '') {
@@ -47,6 +79,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($error === '') {
 
         try {
+            $pdo->beginTransaction();
 
             $sql = "INSERT INTO ouvrage (
                     titre,
@@ -61,7 +94,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     :isbn,
                     :annee_publication,
                     :nombre_exemplaires
-                )";
+                )
+                RETURNING id";
 
             $stmt = $pdo->prepare($sql);
 
@@ -73,10 +107,30 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'nombre_exemplaires' => $nombreExemplaires
             ]);
 
+            $ouvrageId = $stmt->fetchColumn();
+
+            $sql = "INSERT INTO ouvrage_categorie (ouvrage_id, categorie_id)
+                    VALUES (:ouvrage_id, :categorie_id)";
+
+            $stmt = $pdo->prepare($sql);
+
+            foreach ($selectedCategories as $categorieId) {
+                $stmt->execute([
+                    'ouvrage_id' => $ouvrageId,
+                    'categorie_id' => $categorieId
+                ]);
+            }
+
+            $pdo->commit();
+
             header('Location: index.php?success=1');
             exit;
 
         } catch (PDOException $e) {
+
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
 
             if ($e->getCode() === '23505') {
                 $error = 'Cet ISBN existe déjà dans le catalogue.';
@@ -159,6 +213,18 @@ $ouvrages = $stmt->fetchAll(PDO::FETCH_ASSOC);
     <div>
         <label for="isbn">ISBN :</label>
         <input type="text" id="isbn" name="isbn" required>
+    </div>
+
+    <div>
+        <label for="categories">Catégories :</label>
+
+        <select name="categories[]" id="categories" multiple required>
+            <?php foreach ($categories as $categorie): ?>
+                <option value="<?= htmlspecialchars($categorie['id']) ?>">
+                    <?= htmlspecialchars($categorie['libelle']) ?>
+                </option>
+            <?php endforeach; ?>
+        </select>
     </div>
 
     <div>
