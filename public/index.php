@@ -167,7 +167,25 @@ if (isset($_GET['titre']) && is_string($_GET['titre'])) {
     $titre = trim($_GET['titre']);
 }
 
-$sql = "SELECT * FROM ouvrage WHERE titre ILIKE :titre ORDER BY id";
+$sql = "SELECT ouvrage.id, ouvrage.titre,
+                ouvrage.auteur,
+                ouvrage.isbn,
+                ouvrage.nombre_exemplaires,
+                COALESCE(
+                    STRING_AGG (categorie.libelle, ', '), 'Aucune catégorie'
+                ) AS categories
+        FROM
+            ouvrage
+            LEFT JOIN ouvrage_categorie ON ouvrage.id = ouvrage_categorie.ouvrage_id
+            LEFT JOIN categorie ON ouvrage_categorie.categorie_id = categorie.id
+        WHERE ouvrage.titre ILIKE :titre OR ouvrage.auteur ILIKE :titre
+        GROUP BY
+            ouvrage.id,
+            ouvrage.titre,
+            ouvrage.auteur,
+            ouvrage.isbn,
+            ouvrage.nombre_exemplaires
+        ORDER BY ouvrage.id";
 
 $stmt = $pdo->prepare($sql);
 
@@ -248,7 +266,7 @@ $ouvrages = $stmt->fetchAll(PDO::FETCH_ASSOC);
 <?php endif; ?>
 
 <form method="GET" action="">
-    <input type="text" name="titre" placeholder="Rechercher un ouvrage...">
+    <input type="text" name="titre" placeholder="Rechercher un ouvrage/auteur...">
 
     <button type="submit">Rechercher</button>
 </form>
@@ -260,6 +278,8 @@ $ouvrages = $stmt->fetchAll(PDO::FETCH_ASSOC);
             <th>Titre</th>
             <th>Auteur</th>
             <th>ISBN</th>
+            <th>nombre d'exemplaires</th>
+            <th>categories</th>
             <th>Actions</th>
         </tr>
     </thead>
@@ -271,6 +291,8 @@ $ouvrages = $stmt->fetchAll(PDO::FETCH_ASSOC);
                 <td><?= htmlspecialchars($ouvrage['titre']) ?></td>
                 <td><?= htmlspecialchars($ouvrage['auteur']) ?></td>
                 <td><?= htmlspecialchars($ouvrage['isbn']) ?></td>
+                <td><?= htmlspecialchars($ouvrage['nombre_exemplaires']) ?></td>
+                <td><?= htmlspecialchars($ouvrage['categories']) ?></td>
                 <td>
                     <a href="edit.php?id=<?= htmlspecialchars($ouvrage['id']) ?>">
                         Modifier
