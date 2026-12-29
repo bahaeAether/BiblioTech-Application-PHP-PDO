@@ -203,6 +203,10 @@ $ouvrages = $stmt->fetchAll(PDO::FETCH_ASSOC);
     Bonjour <?= htmlspecialchars($_SESSION['nom']) ?> !
 </p>
 
+<div>
+    <a href="prets.php">Gestion des prêts</a>
+</div>
+
 <?php if ($success !== ''): ?>
     <p style="color: green;">
         <?= htmlspecialchars($success) ?>

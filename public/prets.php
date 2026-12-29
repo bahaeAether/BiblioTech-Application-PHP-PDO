@@ -42,6 +42,16 @@ $prets = $stmt->fetchAll(PDO::FETCH_ASSOC);
     <a href="logout.php">Se déconnecter</a>
 </p>
 
+<p>
+    <a href="create_pret.php">+ Nouveau prêt</a>
+</p>
+
+<?php if (isset($_GET['success']) && $_GET['success'] === '1'): ?>
+    <p style="color: green;">
+        Le prêt a été enregistré avec succès.
+    </p>
+<?php endif; ?>
+
 <h2>Liste des prêts</h2>
 
 <table border="1" cellpadding="8">
