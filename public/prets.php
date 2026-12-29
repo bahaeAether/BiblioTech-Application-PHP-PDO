@@ -52,9 +52,34 @@ $prets = $stmt->fetchAll(PDO::FETCH_ASSOC);
     </p>
 <?php endif; ?>
 
+<?php if (isset($_GET['success']) && $_GET['success'] === '2'): ?>
+    <p style="color: green;">
+        Le retour du livre a été enregistré avec succès.
+    </p>
+<?php endif; ?>
+
+<?php if (isset($_GET['error']) && $_GET['error'] === '1'): ?>
+    <p style="color: red;">
+        Prêt introuvable ou identifiant invalide.
+    </p>
+<?php endif; ?>
+
+<?php if (isset($_GET['error']) && $_GET['error'] === '2'): ?>
+    <p style="color: red;">
+        Ce livre a déjà été rendu.
+    </p>
+<?php endif; ?>
+
+<?php if (isset($_GET['error']) && $_GET['error'] === '3'): ?>
+    <p style="color: red;">
+        Une erreur est survenue lors du retour du livre.
+    </p>
+<?php endif; ?>
+
 <h2>Liste des prêts</h2>
 
 <table border="1" cellpadding="8">
+
     <thead>
         <tr>
             <th>ID</th>
@@ -64,21 +89,29 @@ $prets = $stmt->fetchAll(PDO::FETCH_ASSOC);
             <th>Retour prévu</th>
             <th>Retour réel</th>
             <th>Statut</th>
+            <th>Action</th>
         </tr>
     </thead>
 
     <tbody>
+
         <?php if (empty($prets)): ?>
+
             <tr>
-                <td colspan="7">Aucun prêt enregistré.</td>
+                <td colspan="8">Aucun prêt enregistré.</td>
             </tr>
+
         <?php else: ?>
+
             <?php foreach ($prets as $pret): ?>
+
                 <tr>
                     <td><?= htmlspecialchars($pret['id']) ?></td>
 
                     <td>
-                        <?= htmlspecialchars($pret['prenom'] . ' ' . $pret['nom']) ?>
+                        <?= htmlspecialchars(
+                            $pret['prenom'] . ' ' . $pret['nom']
+                        ) ?>
                     </td>
 
                     <td><?= htmlspecialchars($pret['titre']) ?></td>
@@ -88,12 +121,42 @@ $prets = $stmt->fetchAll(PDO::FETCH_ASSOC);
                     <td><?= htmlspecialchars($pret['date_retour_prevue']) ?></td>
 
                     <td>
-                        <?= htmlspecialchars($pret['date_retour_reelle'] ?? 'Non rendu') ?>
+                        <?= htmlspecialchars(
+                            $pret['date_retour_reelle'] ?? 'Non rendu'
+                        ) ?>
                     </td>
 
                     <td><?= htmlspecialchars($pret['statut']) ?></td>
+
+                    <td>
+
+                        <?php if ($pret['date_retour_reelle'] === null): ?>
+
+                            <form method="POST" action="return_pret.php"
+                                onsubmit="return confirm('Confirmer le retour de ce livre ?');">
+
+                                <input type="hidden" name="id" value="<?= htmlspecialchars($pret['id']) ?>">
+
+                                <button type="submit">
+                                    Enregistrer le retour
+                                </button>
+
+                            </form>
+
+                        <?php else: ?>
+
+                            Déjà rendu
+
+                        <?php endif; ?>
+
+                    </td>
+
                 </tr>
+
             <?php endforeach; ?>
+
         <?php endif; ?>
+
     </tbody>
+
 </table>
