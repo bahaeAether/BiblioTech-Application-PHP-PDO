@@ -31,6 +31,11 @@ $prets = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 ?>
 
+<?php
+$pageTitle = 'Gestion des prêts';
+require_once __DIR__ . '/view/header.php';
+?>
+
 <h1>Gestion des prêts</h1>
 
 <p>
@@ -38,40 +43,35 @@ $prets = $stmt->fetchAll(PDO::FETCH_ASSOC);
 </p>
 
 <p>
-    <a href="index.php">Retour au catalogue</a> |
-    <a href="logout.php">Se déconnecter</a>
-</p>
-
-<p>
-    <a href="create_pret.php">+ Nouveau prêt</a>
+    <a href="create_pret.php" class="btn">+ Nouveau prêt</a>
 </p>
 
 <?php if (isset($_GET['success']) && $_GET['success'] === '1'): ?>
-    <p style="color: green;">
+    <p class="message-success">
         Le prêt a été enregistré avec succès.
     </p>
 <?php endif; ?>
 
 <?php if (isset($_GET['success']) && $_GET['success'] === '2'): ?>
-    <p style="color: green;">
+    <p class="message-success">
         Le retour du livre a été enregistré avec succès.
     </p>
 <?php endif; ?>
 
 <?php if (isset($_GET['error']) && $_GET['error'] === '1'): ?>
-    <p style="color: red;">
+    <p class="message-error">
         Prêt introuvable ou identifiant invalide.
     </p>
 <?php endif; ?>
 
 <?php if (isset($_GET['error']) && $_GET['error'] === '2'): ?>
-    <p style="color: red;">
+    <p class="message-error">
         Ce livre a déjà été rendu.
     </p>
 <?php endif; ?>
 
 <?php if (isset($_GET['error']) && $_GET['error'] === '3'): ?>
-    <p style="color: red;">
+    <p class="message-error">
         Une erreur est survenue lors du retour du livre.
     </p>
 <?php endif; ?>
@@ -160,3 +160,6 @@ $prets = $stmt->fetchAll(PDO::FETCH_ASSOC);
     </tbody>
 
 </table>
+
+<?php require_once __DIR__ . '/view/footer.php'; ?>
+

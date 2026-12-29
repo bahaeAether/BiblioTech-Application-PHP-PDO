@@ -37,38 +37,32 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 ?>
 
-<!DOCTYPE html>
-<html lang="fr">
+<?php
+$pageTitle = 'Connexion';
+require_once __DIR__ . '/view/header.php';
+?>
 
-<head>
-    <meta charset="UTF-8">
-    <title>Connexion - Médiathèque</title>
-</head>
+<h1>Connexion</h1>
 
-<body>
+<?php if ($error !== ''): ?>
+    <p <p class="message-error">
+        <?= htmlspecialchars($error) ?>
+    </p>
+<?php endif; ?>
 
-    <h1>Connexion</h1>
+<form method="POST" action="">
+    <div>
+        <label for="nom">Nom d'utilisateur :</label>
+        <input type="text" id="nom" name="nom" required>
+    </div>
 
-    <?php if ($error !== ''): ?>
-        <p style="color: red;">
-            <?= htmlspecialchars($error) ?>
-        </p>
-    <?php endif; ?>
+    <div>
+        <label for="mot_de_passe">Mot de passe :</label>
+        <input type="password" id="mot_de_passe" name="mot_de_passe" required>
+    </div>
 
-    <form method="POST" action="">
-        <div>
-            <label for="nom">Nom d'utilisateur :</label>
-            <input type="text" id="nom" name="nom" required>
-        </div>
+    <button type="submit">Se connecter</button>
+</form>
 
-        <div>
-            <label for="mot_de_passe">Mot de passe :</label>
-            <input type="password" id="mot_de_passe" name="mot_de_passe" required>
-        </div>
+<?php require_once __DIR__ . '/view/footer.php'; ?>
 
-        <button type="submit">Se connecter</button>
-    </form>
-
-</body>
-
-</html>

@@ -128,15 +128,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 ?>
 
+<?php
+$pageTitle = 'Créer un prêt';
+require_once __DIR__ . '/view/header.php';
+?>
+
 <h1>Créer un prêt</h1>
 
 <p>
-    <a href="prets.php">Retour à la gestion des prêts</a> |
-    <a href="index.php">Catalogue</a>
+    <a href="prets.php" class="btn btn-secondary">Retour aux prêts</a>
 </p>
 
 <?php if ($error !== ''): ?>
-    <p style="color: red;">
+    <p class="message-error">
         <?= htmlspecialchars($error) ?>
     </p>
 <?php endif; ?>
@@ -180,3 +184,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <button type="submit">Enregistrer le prêt</button>
 
 </form>
+
+<?php require_once __DIR__ . '/view/footer.php'; ?>
+
