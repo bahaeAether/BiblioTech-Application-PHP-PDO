@@ -32,15 +32,15 @@ Elle permet aux bibliothécaires de gérer le catalogue des ouvrages, leurs cat�
 
 ## Technologies utilisées
 
-| Technologie | Utilisation |
-|---|---|
-| PHP 8.4 | Développement backend |
-| PostgreSQL 17 | Système de gestion de base de données |
-| PDO | Connexion et requêtes SQL |
-| HTML5 | Structure des pages |
-| CSS3 | Mise en forme |
-| Docker | Conteneurisation |
-| Docker Compose | Gestion des services |
+| Technologie    | Utilisation                           |
+| -------------- | ------------------------------------- |
+| PHP 8.4        | Développement backend                 |
+| PostgreSQL 17  | Système de gestion de base de données |
+| PDO            | Connexion et requêtes SQL             |
+| HTML5          | Structure des pages                   |
+| CSS3           | Mise en forme                         |
+| Docker         | Conteneurisation                      |
+| Docker Compose | Gestion des services                  |
 
 ## Prérequis
 
@@ -59,8 +59,8 @@ Aucune installation locale de PHP ou PostgreSQL n'est nécessaire.
 Si vous utilisez Git :
 
 ```bash
-git clone <URL_DU_DEPOT>
-cd <NOM_DU_DEPOT>
+git clone <https://github.com/bahaeAether/BiblioTech-Application-PHP-PDO>
+cd <BiblioTech-Application-PHP-PDO>
 ```
 
 Vous pouvez également télécharger le projet et ouvrir un terminal dans son dossier.
@@ -148,10 +148,10 @@ Une fois l'installation terminée, ouvrez :
 
 Le fichier `compose.yaml` définit deux services :
 
-| Service | Description | Port |
-|---|---|---|
-| `web` | Application PHP avec Apache | `8080` |
-| `db` | Base de données PostgreSQL 17 | `5433` |
+| Service | Description                   | Port   |
+| ------- | ----------------------------- | ------ |
+| `web`   | Application PHP avec Apache   | `8080` |
+| `db`    | Base de données PostgreSQL 17 | `5433` |
 
 ### Communication entre les conteneurs
 
@@ -281,9 +281,6 @@ Cette opération est destructive. Elle entraîne la suppression des données enr
 ├── sql/
 │   ├── schema.sql
 │   └── seed.sql
-│
-├── tests/
-│   └── manual-tests.md
 │
 ├── .gitignore
 ├── compose.yaml
