@@ -4,8 +4,8 @@
 
 $pdo = require_once __DIR__ . '/../config/database.php';
 
-$nom = 'bahae';
-$email = 'bahae@biblio.com';
+$nom = 'amine';
+$email = 'amine@biblio.com';
 $motDePasse = '123456';
 
 $hash = password_hash($motDePasse, PASSWORD_DEFAULT);
@@ -20,7 +20,5 @@ $stmt->execute([
     'email' => $email,
     'mot_de_passe' => $hash
 ]);
-
-echo "Compte administrateur créé avec succès.";
 
 header('Location: login.php');
