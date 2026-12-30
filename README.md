@@ -59,8 +59,8 @@ Aucune installation locale de PHP ou PostgreSQL n'est nécessaire.
 Si vous utilisez Git :
 
 ```bash
-git clone <https://github.com/bahaeAether/BiblioTech-Application-PHP-PDO>
-cd <BiblioTech-Application-PHP-PDO>
+git clone https://github.com/bahaeAether/BiblioTech-Application-PHP-PDO
+cd BiblioTech-Application-PHP-PDO
 ```
 
 Vous pouvez également télécharger le projet et ouvrir un terminal dans son dossier.
@@ -282,6 +282,9 @@ Cette opération est destructive. Elle entraîne la suppression des données enr
 │   ├── schema.sql
 │   └── seed.sql
 │
+├── tests/
+│   └── manual-tests.md
+│
 ├── .gitignore
 ├── compose.yaml
 ├── setup.sh
@@ -354,6 +357,19 @@ Le projet utilise plusieurs mécanismes de sécurité :
 - Échappement des données affichées avec `htmlspecialchars()`.
 - Contrôle des opérations sensibles avec la méthode HTTP POST.
 - Gestion des erreurs sans afficher les détails techniques à l'utilisateur.
+
+## Tests
+
+Les tests manuels ont été réalisés avec succès sur les fonctionnalités principales :
+
+- Authentification : 7/7 tests réussis.
+- Gestion des ouvrages : 10/10 tests réussis.
+- Gestion des prêts : 10/10 tests réussis.
+
+**Total : 26/26 tests réussis.**
+
+Le détail des scénarios et des résultats est disponible dans
+[`tests/manual-tests.md`](tests/manual-tests.md).
 
 ## Auteur
 
